@@ -10,6 +10,6 @@ export const SITE = {
   locale: 'zh-CN',
   yearFocus: '2027',
   lastUpdated: '2026-12-15',
-  indexNowKey: 'tizifast2027indexnow9c4e7b1a6d8f3052',
+  indexNowKey: 'e7a4c91f2b8d406ea35c81f90d4b62e1',
   ogImage: '/images/og-cover.svg',
 };

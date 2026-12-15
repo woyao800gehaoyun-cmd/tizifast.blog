@@ -41,7 +41,7 @@ if (!fs.existsSync(DIST)) {
 }
 
 // 1. Core files check
-for (const reqFile of ['index.html', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml', 'rss.xml', '404.html', 'tizifast2027indexnow9c4e7b1a6d8f3052.txt']) {
+for (const reqFile of ['index.html', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml', 'rss.xml', '404.html', 'e7a4c91f2b8d406ea35c81f90d4b62e1.txt']) {
   const p = path.join(DIST, reqFile);
   if (!fs.existsSync(p)) {
     errors.push(`缺失关键构建产物: dist/${reqFile}`);

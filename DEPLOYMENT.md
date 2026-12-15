@@ -14,7 +14,7 @@
 1. 在 Bing Webmaster Tools 添加 `https://tizifast.blog/` 并完成验证。
 2. 提交 Sitemap：`https://tizifast.blog/sitemap-index.xml`。
 3. 网站根目录已内置 IndexNow 密钥验证文件：
-   `https://tizifast.blog/tizifast2027indexnow9c4e7b1a6d8f3052.txt`
+   `https://tizifast.blog/e7a4c91f2b8d406ea35c81f90d4b62e1.txt`
 4. 正式上线后运行以下命令批量向 Bing/IndexNow 推送全部 Canonical URL：
    ```bash
    npm run indexnow

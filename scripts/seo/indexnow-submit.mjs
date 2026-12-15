@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const HOST = 'tizifast.blog';
-const KEY = 'tizifast2027indexnow9c4e7b1a6d8f3052';
+const KEY = 'e7a4c91f2b8d406ea35c81f90d4b62e1';
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 const ENDPOINTS = [
   'https://api.indexnow.org/indexnow',
