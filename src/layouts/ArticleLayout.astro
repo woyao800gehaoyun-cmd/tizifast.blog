@@ -1,0 +1,739 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getCategoryById } from '../data/categories/index';
+import { getAirportBySlug, getFeaturedAirports } from '../utils/airports';
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildHowToJsonLd,
+} from '../utils/seo';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface RelatedItem {
+  id: string;
+  title: string;
+  category: string;
+  updatedAt: string;
+}
+
+interface Props {
+  articleId: string;
+  title: string;
+  seoTitle: string;
+  description: string;
+  category: string;
+  primaryKeyword: string;
+  publishedAt: string;
+  updatedAt: string;
+  readingMinutes: number;
+  summaryAnswer: string;
+  schemaType: 'Article' | 'BlogPosting' | 'HowTo';
+  brandSlug?: string;
+  faq?: { q: string; a: string }[];
+  howToSteps?: { name: string; text: string }[];
+  references?: { label: string; url?: string }[];
+  headings: Heading[];
+  relatedArticles: RelatedItem[];
+  prevArticle?: { id: string; title: string } | null;
+  nextArticle?: { id: string; title: string } | null;
+}
+
+const {
+  articleId,
+  title,
+  seoTitle,
+  description,
+  category,
+  primaryKeyword,
+  publishedAt,
+  updatedAt,
+  readingMinutes,
+  summaryAnswer,
+  schemaType,
+  brandSlug,
+  faq = [],
+  howToSteps = [],
+  references = [],
+  headings,
+  relatedArticles,
+  prevArticle,
+  nextArticle,
+} = Astro.props;
+
+const catDef = getCategoryById(category);
+const brand = brandSlug ? getAirportBySlug(brandSlug) : undefined;
+const featuredBrands = getFeaturedAirports().slice(0, 3);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const canonicalPath = `/articles/${articleId}/`;
+
+const jsonLd: Record<string, unknown>[] = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: '/' },
+    ...(catDef ? [{ name: catDef.name, url: catDef.href }] : []),
+    { name: title, url: canonicalPath },
+  ]),
+  buildArticleJsonLd({
+    type: schemaType === 'BlogPosting' ? 'BlogPosting' : 'Article',
+    title,
+    description,
+    url: canonicalPath,
+    publishedAt,
+    updatedAt,
+  }),
+];
+
+const faqSchema = buildFaqJsonLd(faq);
+if (faqSchema) jsonLd.push(faqSchema);
+
+if (schemaType === 'HowTo' && howToSteps.length) {
+  const howToSchema = buildHowToJsonLd(title, description, howToSteps);
+  if (howToSchema) jsonLd.push(howToSchema);
+}
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
+
+  <article class="article-shell">
+    <header class="article-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">首页</a>
+          <span>/</span>
+          {catDef && (
+            <>
+              <a href={catDef.href}>{catDef.name}</a>
+              <span>/</span>
+            </>
+          )}
+          <span aria-current="page">{title}</span>
+        </nav>
+
+        <div class="article-meta-tags">
+          {catDef && <span class="tag tag-ebony">{catDef.name}</span>}
+          <span class="tag">核心主题：{primaryKeyword}</span>
+          <span class="tag tag-outline">预计阅读 {readingMinutes} 分钟</span>
+        </div>
+
+        <h1 class="article-h1">{title}</h1>
+
+        <div class="article-meta-bar">
+          <span>发布日期：{publishedAt}</span>
+          <span>最后更新：{updatedAt}</span>
+          <span>编校：梯子快选编辑部</span>
+        </div>
+
+        <div class="direct-answer-card">
+          <div class="direct-answer-label">
+            <span class="eyebrow">Direct Answer · 核心速览</span>
+          </div>
+          <p>{summaryAnswer}</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="container article-grid">
+      <!-- Left Sticky TOC (Desktop) -->
+      <aside class="article-toc-col" aria-label="文章目录">
+        <div class="toc-sticky">
+          <p class="toc-heading">本文目录</p>
+          <ul class="toc-list" id="desktop-toc-list">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Main Editorial Body -->
+      <div class="article-main-col">
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc">
+            <summary>展开本文目录（{tocHeadings.length} 个小节）</summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {brand && (
+          <section class="brand-inline-card">
+            <div class="brand-inline-top">
+              <div>
+                <span class="eyebrow">{brand.brandCode} · 品牌档案联动</span>
+                <h2>{brand.brandName}核心资料卡</h2>
+              </div>
+              <span class="tag">{brand.verificationStatus} · {brand.lastVerifiedDate}</span>
+            </div>
+            <p class="brand-inline-summary">{brand.summary}</p>
+            <div class="brand-inline-meta">
+              <span>价格区间：<strong>{brand.priceRange}</strong></span>
+              <span>推荐起步：<strong>{brand.recommendedPlan}</strong></span>
+              {brand.promoCode && <span>专属优惠码：<code>{brand.promoCode}</code></span>}
+            </div>
+            <div class="brand-inline-actions">
+              <a href={`/airports/${brand.slug}/`} class="btn btn-outline btn-sm">查看完整品牌档案</a>
+              {brand.ctaEnabled && (
+                <a
+                  href={brand.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  class="btn btn-primary btn-sm"
+                >
+                  前往官方注册入口 ↗
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+
+        <div class="prose article-prose">
+          <slot />
+        </div>
+
+        {faq.length > 0 && (
+          <section class="article-faq" id="faq">
+            <h2>常见问题解答（FAQ）</h2>
+            <div class="faq-list">
+              {faq.map((item) => (
+                <details class="faq-item">
+                  <summary>{item.q}</summary>
+                  <div class="faq-answer">{item.a}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {references.length > 0 && (
+          <section class="article-refs">
+            <h2>参考资料与核验说明</h2>
+            <ul>
+              {references.map((ref) => (
+                <li>
+                  {ref.url ? (
+                    <a href={ref.url} target="_blank" rel="noopener noreferrer nofollow">
+                      {ref.label}
+                    </a>
+                  ) : (
+                    <span>{ref.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p class="ref-note">
+              本文资料最近核验与修订于 {updatedAt}。如涉及 2027 年度尚未最终确认的套餐或线路细节，均按实际核验状态标注，不将未核实数据作为既定事实呈现。
+            </p>
+          </section>
+        )}
+
+        <nav class="prev-next-nav" aria-label="上下篇导航">
+          {prevArticle ? (
+            <a href={`/articles/${prevArticle.id}/`} class="pn-card">
+              <span class="pn-label">← 上一篇</span>
+              <span class="pn-title">{prevArticle.title}</span>
+            </a>
+          ) : <div />}
+          {nextArticle ? (
+            <a href={`/articles/${nextArticle.id}/`} class="pn-card pn-next">
+              <span class="pn-label">下一篇 →</span>
+              <span class="pn-title">{nextArticle.title}</span>
+            </a>
+          ) : <div />}
+        </nav>
+      </div>
+
+      <!-- Right Sidebar: Related Reading & Brand Quick Links -->
+      <aside class="article-side-col" aria-label="相关阅读与品牌推荐">
+        <div class="side-sticky">
+          <div class="side-card">
+            <h3 class="side-title">相关延伸阅读</h3>
+            <ul class="related-list">
+              {relatedArticles.map((item) => (
+                <li>
+                  <a href={`/articles/${item.id}/`}>
+                    <span class="rel-title">{item.title}</span>
+                    <span class="rel-date">{item.updatedAt}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="side-card side-card-ebony">
+            <span class="eyebrow">Featured Brands</span>
+            <h3 class="side-title">商业收录品牌速览</h3>
+            <p class="side-note">展示序位为商业收录顺序，不代表客观测速排名。</p>
+            <ul class="side-brand-list">
+              {featuredBrands.map((b) => (
+                <li>
+                  <a href={`/airports/${b.slug}/`} class="side-brand-link">
+                    <span class="sb-name">{b.brandName}</span>
+                    <span class="sb-price">{b.priceRange}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href="/compare/" class="btn btn-rose btn-sm" style="width:100%;margin-top:0.85rem;">
+              对比全部 6 家套餐
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(33, 28, 27, 0.08);
+    z-index: 85;
+  }
+
+  .reading-progress-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--tea-rose) 0%, var(--tea-rose-deep) 60%, var(--ebony) 100%);
+    transition: width 80ms linear;
+  }
+
+  .article-hero {
+    padding: 2.6rem 0 2.2rem;
+    background: linear-gradient(180deg, var(--tea-blush) 0%, var(--ivory) 100%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .article-meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .article-h1 {
+    font-size: clamp(1.9rem, 3.6vw, 2.95rem);
+    max-width: 26ch;
+    margin-bottom: 1rem;
+  }
+
+  .article-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.6rem;
+  }
+
+  .direct-answer-card {
+    background: var(--ivory-pure);
+    border: 1px solid rgba(185, 121, 120, 0.35);
+    border-left: 4px solid var(--tea-rose-deep);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.45rem;
+    max-width: 860px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .direct-answer-label {
+    margin-bottom: 0.45rem;
+  }
+
+  .direct-answer-card p {
+    margin: 0;
+    font-size: 0.98rem;
+    color: var(--ebony);
+    line-height: 1.78;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 260px;
+    gap: 2.2rem;
+    padding: 2.6rem 0 4.5rem;
+    align-items: start;
+  }
+
+  .toc-sticky,
+  .side-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+  }
+
+  .toc-heading {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--ebony);
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.38rem;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .toc-list a {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    padding: 0.25rem 0.55rem;
+    border-left: 2px solid transparent;
+  }
+
+  .toc-list li.toc-sub a {
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+  }
+
+  .toc-list a:hover,
+  .toc-list a.is-active {
+    color: var(--ebony);
+    border-left-color: var(--tea-rose-deep);
+    background: rgba(235, 215, 209, 0.42);
+    font-weight: 500;
+  }
+
+  .mobile-toc {
+    display: none;
+    margin-bottom: 1.6rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--ivory-pure);
+    padding: 0.85rem 1.1rem;
+  }
+
+  .mobile-toc summary {
+    font-weight: 600;
+    color: var(--ebony);
+    cursor: pointer;
+  }
+
+  .mobile-toc ul {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .mobile-toc a {
+    font-size: 0.88rem;
+    color: var(--cocoa);
+  }
+
+  .mobile-toc .toc-sub {
+    padding-left: 1rem;
+  }
+
+  .article-main-col {
+    min-width: 0;
+    background: var(--ivory-pure);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3vw, 2.5rem);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .brand-inline-card {
+    margin-bottom: 2rem;
+    padding: 1.3rem 1.45rem;
+    border-radius: var(--radius-md);
+    background: var(--ivory);
+    border: 1px solid rgba(185, 121, 120, 0.35);
+  }
+
+  .brand-inline-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .brand-inline-top h2 {
+    font-size: 1.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .brand-inline-summary {
+    margin: 0 0 0.85rem;
+    font-size: 0.93rem;
+    color: var(--cocoa);
+  }
+
+  .brand-inline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    font-size: 0.86rem;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+  }
+
+  .brand-inline-meta strong {
+    color: var(--ebony);
+  }
+
+  .brand-inline-meta code {
+    background: var(--ebony);
+    color: var(--tea-rose);
+    padding: 0.12rem 0.45rem;
+    border-radius: 5px;
+  }
+
+  .brand-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .article-faq,
+  .article-refs {
+    margin-top: 2.8rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .article-faq h2,
+  .article-refs h2 {
+    font-size: 1.45rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .article-refs ul {
+    margin: 0 0 0.9rem;
+    padding-left: 1.3rem;
+    font-size: 0.9rem;
+    color: var(--cocoa);
+  }
+
+  .ref-note {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .prev-next-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .pn-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background: var(--ivory);
+  }
+
+  .pn-card:hover {
+    border-color: var(--tea-rose-deep);
+    background: var(--tea-blush);
+  }
+
+  .pn-next {
+    text-align: right;
+  }
+
+  .pn-label {
+    font-size: 0.78rem;
+    color: var(--tea-rose-deep);
+    font-weight: 600;
+  }
+
+  .pn-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ebony);
+  }
+
+  .side-card {
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background: var(--ivory-pure);
+    margin-bottom: 1.2rem;
+  }
+
+  .side-card-ebony {
+    background: var(--ebony);
+    color: var(--ivory);
+    border-color: var(--border-ebony);
+  }
+
+  .side-card-ebony .side-title {
+    color: var(--ivory);
+    margin-top: 0.35rem;
+  }
+
+  .side-title {
+    font-size: 1.05rem;
+    margin: 0 0 0.8rem;
+    font-family: var(--font-display);
+  }
+
+  .side-note {
+    margin: 0 0 0.85rem;
+    font-size: 0.78rem;
+    color: var(--text-on-ebony-muted);
+  }
+
+  .related-list,
+  .side-brand-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .related-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed var(--border-hairline);
+  }
+
+  .related-list a:hover .rel-title {
+    color: var(--tea-rose-deep);
+  }
+
+  .rel-title {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ebony);
+    line-height: 1.45;
+  }
+
+  .rel-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .side-brand-link {
+    display: flex;
+    flex-direction: column;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: rgba(246, 240, 234, 0.06);
+    border: 1px solid rgba(215, 166, 161, 0.2);
+  }
+
+  .side-brand-link:hover {
+    border-color: var(--tea-rose);
+    background: rgba(215, 166, 161, 0.14);
+  }
+
+  .sb-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--ivory);
+  }
+
+  .sb-price {
+    font-size: 0.76rem;
+    color: var(--tea-rose);
+  }
+
+  @media (max-width: 1120px) {
+    .article-grid {
+      grid-template-columns: 1fr;
+    }
+    .article-toc-col {
+      display: none;
+    }
+    .mobile-toc {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .prev-next-nav {
+      grid-template-columns: 1fr;
+    }
+    .pn-next {
+      text-align: left;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    // Reading progress bar
+    const bar = document.getElementById('reading-progress-bar');
+    const updateProgress = () => {
+      if (!bar) return;
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      bar.style.width = pct + '%';
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // Auto-highlight active TOC heading
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+    const targets = links
+      .map((a) => document.getElementById(a.getAttribute('data-toc-link') || ''))
+      .filter(Boolean);
+
+    const onScroll = () => {
+      let currentId = targets[0]?.id || '';
+      const offset = 130;
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= offset) {
+          currentId = el.id;
+        }
+      }
+      links.forEach((a) => {
+        a.classList.toggle('is-active', a.getAttribute('data-toc-link') === currentId);
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>

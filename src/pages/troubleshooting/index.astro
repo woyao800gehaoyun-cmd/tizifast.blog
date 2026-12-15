@@ -1,0 +1,54 @@
+---
+import TopicHub from '../../components/TopicHub.astro';
+
+const faqs = [
+  {
+    q: '导入机场订阅后节点全部显示超时（Timeout）怎么办？',
+    a: '优先检查本机系统时间与标准网络时间误差是否超过 60 秒（VMess 等协议对时钟极度敏感），其次确认是否同时开启了多个 VPN/代理软件导致端口冲突，并尝试切换运营商网络或更新订阅。',
+  },
+  {
+    q: '订阅链接在客户端里无法更新、提示拉取失败是什么原因？',
+    a: '常见原因包括：机场旧订阅域名失效需要登录官网复制新链接、本地宽带 DNS 劫持或阻断了订阅域名、套餐流量已耗尽或到期，以及客户端 User-Agent 与订阅格式不匹配。',
+  },
+  {
+    q: '开启代理后国内网站变慢甚至打不开怎么解决？',
+    a: '请将代理模式从「全局（Global）」切换为「规则（Rule）」模式，并确保 GeoIP / GeoSite 规则数据库为最新版本，让国内直连流量绕过海外节点。',
+  },
+];
+---
+
+<TopicHub
+  categoryId="troubleshooting"
+  seoTitle="机场连接失败、订阅失效与客户端兼容性故障排查｜梯子快选"
+  description="系统排查机场连接失败、节点超时、订阅更新报错、DNS污染与旧版Clash客户端不兼容等常见网络故障，附带快速定位清单。"
+  canonicalPath="/troubleshooting/"
+  eyebrow="Diagnostics & Support"
+  h1="机场故障排查与常见问题"
+  intro="当遇到节点全红、订阅拉取报错、系统代理残留或旧版软件无法识别新协议时，可按本专题的标准化排查路径逐项定位。"
+  highlights={[
+    { eyebrow: 'Fix 01', title: '机场连接失败排查', desc: '从系统时钟、本地端口、防火墙到 DNS 逐层定位。', href: '/articles/airport-connection-failed-troubleshooting/' },
+    { eyebrow: 'Fix 02', title: '机场订阅失效排查', desc: '解决订阅拉取超时、节点为空与格式不兼容问题。', href: '/articles/airport-subscription-failed-troubleshooting/' },
+    { eyebrow: 'Fix 03', title: '旧版客户端兼容指南', desc: 'Clash for Windows 等停止维护版本的迁移方案。', href: '/articles/clash-for-windows-legacy-guide/' },
+  ]}
+>
+  <section class="section-block section-blush" id="faq">
+    <div class="container-narrow">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">FAQ</span>
+            <h2 class="section-title">排错高频问答速查</h2>
+          </div>
+        </div>
+      </div>
+      <div class="faq-list">
+        {faqs.map((item) => (
+          <details class="faq-item">
+            <summary>{item.q}</summary>
+            <div class="faq-answer">{item.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</TopicHub>

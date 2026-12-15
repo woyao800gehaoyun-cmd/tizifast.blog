@@ -1,0 +1,265 @@
+---
+import type { AirportBrand } from '../utils/airports';
+
+interface Props {
+  brand: AirportBrand;
+  variant?: 'editorial' | 'dark' | 'compact';
+}
+
+const { brand, variant = 'editorial' } = Astro.props;
+const orderStr = String(brand.sortOrder).padStart(2, '0');
+---
+
+<article
+  class={`brand-card brand-card--${variant}`}
+  data-billing={brand.billingTypes.join(',')}
+  data-min-price={brand.minMonthlyPrice}
+  data-brand-name={brand.brandName}
+>
+  <div class="bc-head">
+    <div class="bc-num-group">
+      <span class="bc-index num-serif">{orderStr}</span>
+      <div>
+        <span class="bc-code">{brand.brandCode}</span>
+        <h3 class="bc-title">
+          <a href={`/airports/${brand.slug}/`}>{brand.brandName}</a>
+        </h3>
+      </div>
+    </div>
+    <span class="tag">{brand.verificationStatus}</span>
+  </div>
+
+  <p class="bc-tagline">{brand.tagline}</p>
+
+  <dl class="bc-specs">
+    <div>
+      <dt>价格区间</dt>
+      <dd>{brand.priceRange}</dd>
+    </div>
+    <div>
+      <dt>推荐档位</dt>
+      <dd>{brand.recommendedPlan}</dd>
+    </div>
+    <div>
+      <dt>计费方式</dt>
+      <dd>{brand.billingTypes.join(' / ')}</dd>
+    </div>
+    <div>
+      <dt>优惠码</dt>
+      <dd>{brand.promoCode ? <code class="promo-pill">{brand.promoCode}</code> : '以官网为准'}</dd>
+    </div>
+  </dl>
+
+  {variant !== 'compact' && (
+    <ul class="bc-highlights">
+      {brand.features.slice(0, 2).map((f) => (
+        <li>{f}</li>
+      ))}
+    </ul>
+  )}
+
+  <div class="bc-footer">
+    <span class="bc-date">核验：{brand.lastVerifiedDate}</span>
+    <div class="bc-actions">
+      <a href={`/airports/${brand.slug}/`} class="btn btn-outline btn-sm">品牌档案</a>
+      {brand.reviewSlug && (
+        <a href={`/articles/${brand.reviewSlug}/`} class="btn btn-outline btn-sm">深度评测</a>
+      )}
+      {brand.ctaEnabled && (
+        <a
+          href={brand.registrationUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          class="btn btn-primary btn-sm"
+        >
+          官网入口 ↗
+        </a>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    background: var(--ivory-pure);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 1.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform var(--t-med) var(--ease-out), box-shadow var(--t-med) var(--ease-out), border-color var(--t-fast);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .brand-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--tea-rose) 0%, var(--tea-rose-deep) 50%, var(--ebony) 100%);
+    opacity: 0.75;
+  }
+
+  .brand-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-editorial);
+    border-color: rgba(185, 121, 120, 0.55);
+  }
+
+  .brand-card--dark {
+    background: rgba(246, 240, 234, 0.05);
+    border-color: var(--border-ebony);
+    color: var(--ivory);
+  }
+
+  .brand-card--dark .bc-title,
+  .brand-card--dark .bc-specs dd {
+    color: var(--ivory);
+  }
+
+  .brand-card--dark .bc-tagline,
+  .brand-card--dark .bc-specs dt,
+  .brand-card--dark .bc-highlights,
+  .brand-card--dark .bc-date {
+    color: var(--text-on-ebony-muted);
+  }
+
+  .brand-card--dark .btn-outline {
+    color: var(--ivory);
+    border-color: rgba(246, 240, 234, 0.32);
+  }
+
+  .brand-card--dark .btn-primary {
+    background: var(--tea-rose);
+    color: var(--ebony);
+    border-color: var(--tea-rose);
+  }
+
+  .bc-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+
+  .bc-num-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .bc-index {
+    font-size: 2.35rem;
+    line-height: 1;
+    color: var(--tea-rose-deep);
+  }
+
+  .brand-card--dark .bc-index {
+    color: var(--tea-rose);
+  }
+
+  .bc-code {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .bc-title {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    margin-top: 0.1rem;
+  }
+
+  .bc-title a:hover {
+    color: var(--tea-rose-deep);
+  }
+
+  .bc-tagline {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--cocoa);
+    line-height: 1.6;
+  }
+
+  .bc-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem 1rem;
+    margin: 0;
+    padding: 0.9rem;
+    border-radius: var(--radius-md);
+    background: rgba(235, 215, 209, 0.34);
+  }
+
+  .brand-card--dark .bc-specs {
+    background: rgba(215, 166, 161, 0.1);
+  }
+
+  .bc-specs dt {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .bc-specs dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ebony);
+  }
+
+  .promo-pill {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    background: var(--ebony);
+    color: var(--tea-rose);
+    padding: 0.12rem 0.48rem;
+    border-radius: 5px;
+  }
+
+  .bc-highlights {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .bc-footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+  }
+
+  .brand-card--dark .bc-footer {
+    border-top-color: var(--border-ebony);
+  }
+
+  .bc-date {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .bc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  @media (max-width: 480px) {
+    .bc-specs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

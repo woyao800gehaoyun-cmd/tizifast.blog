@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F6F0EA"/>
+  <ellipse cx="960" cy="315" rx="340" ry="420" fill="#EBD7D1" opacity="0.72"/>
+  <path d="M-40 520C220 380 480 610 780 420C960 306 1080 120 1240 160" stroke="#D7A6A1" stroke-width="5" fill="none"/>
+  <path d="M-20 560C280 430 540 620 840 460C1020 360 1120 200 1260 220" stroke="#B97978" stroke-width="2.5" fill="none" opacity="0.65"/>
+  <rect x="76" y="72" width="1048" height="486" rx="28" stroke="#211C1B" stroke-opacity="0.14" stroke-width="1.5"/>
+  <text x="120" y="160" fill="#B97978" font-family="Georgia, serif" font-style="italic" font-size="30" letter-spacing="4">TIZIFAST.BLOG · EDITORIAL ISSUE 2027</text>
+  <text x="120" y="290" fill="#211C1B" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-weight="700" font-size="88">2027机场推荐</text>
+  <text x="120" y="370" fill="#493834" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="36">梯子快选 · 选对线路，连接更从容。</text>
+  <text x="120" y="455" fill="#493834" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="24" opacity="0.86">机场品牌数据库 · 套餐对比 · 中转/BGP/原生IP · 协议与全平台客户端指南</text>
+  <text x="860" y="490" fill="#211C1B" font-family="Georgia, serif" font-style="italic" font-size="148" opacity="0.12">2027</text>
+</svg>

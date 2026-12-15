@@ -1,0 +1,203 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildBreadcrumbJsonLd } from '../utils/seo';
+
+interface HighlightCard {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  desc: string;
+  href: string;
+}
+
+interface Props {
+  categoryId: string;
+  seoTitle: string;
+  description: string;
+  canonicalPath: string;
+  eyebrow: string;
+  h1: string;
+  intro: string;
+  highlights?: HighlightCard[];
+}
+
+const {
+  categoryId,
+  seoTitle,
+  description,
+  canonicalPath,
+  eyebrow,
+  h1,
+  intro,
+  highlights = [],
+} = Astro.props;
+
+const articles = (await getCollection('articles'))
+  .filter((a) => a.data.category === categoryId)
+  .sort((a, b) => Number(b.data.pillar) - Number(a.data.pillar) || b.data.updatedAt.localeCompare(a.data.updatedAt));
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: '/' },
+    { name: h1, url: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout title={seoTitle} description={description} canonicalPath={canonicalPath} jsonLd={jsonLd}>
+  <section class="hub-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>{h1}</span>
+      </nav>
+      <span class="eyebrow">{eyebrow}</span>
+      <h1>{h1}</h1>
+      <p class="hub-intro">{intro}</p>
+    </div>
+  </section>
+
+  {highlights.length > 0 && (
+    <section class="section-block section-ivory-alt">
+      <div class="container">
+        <div class="hl-grid">
+          {highlights.map((h) => (
+            <a href={h.href} class="hl-card" id={h.id}>
+              <span class="eyebrow">{h.eyebrow}</span>
+              <h2>{h.title}</h2>
+              <p>{h.desc}</p>
+              <span class="hl-go">进入专题 →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">{String(articles.length).padStart(2, '0')}</span>
+            <h2 class="section-title">本专题全部深度文章</h2>
+          </div>
+          <p class="section-desc">按核心支柱与最新更新时间排序，每篇文章均包含独立搜索意图解答、目录、对比表与常见问题。</p>
+        </div>
+      </div>
+
+      <div class="hub-articles-grid">
+        {articles.map((art) => (
+          <article class="hub-art-card">
+            <div class="ha-meta">
+              <span class="tag">{art.data.primaryKeyword}</span>
+              <span>{art.data.readingMinutes} 分钟阅读 · {art.data.updatedAt}</span>
+            </div>
+            <h3><a href={`/articles/${art.id}/`}>{art.data.title}</a></h3>
+            <p>{art.data.description}</p>
+            <a href={`/articles/${art.id}/`} class="ha-more">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <slot />
+</BaseLayout>
+
+<style>
+  .hub-banner {
+    padding: 3rem 0 2.5rem;
+    background: linear-gradient(180deg, var(--tea-blush) 0%, var(--ivory) 100%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .hub-banner h1 {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    margin: 0.45rem 0 0.8rem;
+  }
+  .hub-intro {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--cocoa);
+  }
+  .hl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .hl-card {
+    background: var(--ivory);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    transition: transform var(--t-fast), border-color var(--t-fast);
+  }
+  .hl-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--tea-rose-deep);
+  }
+  .hl-card h2 {
+    font-size: 1.25rem;
+  }
+  .hl-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .hl-go {
+    margin-top: auto;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--tea-rose-deep);
+  }
+  .hub-articles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+  .hub-art-card {
+    background: var(--ivory-pure);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ha-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  .hub-art-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.28rem;
+  }
+  .hub-art-card h3 a:hover {
+    color: var(--tea-rose-deep);
+  }
+  .hub-art-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .ha-more {
+    margin-top: auto;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--tea-rose-deep);
+  }
+  @media (max-width: 900px) {
+    .hl-grid,
+    .hub-articles-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

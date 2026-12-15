@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" fill="none">
+  <defs>
+    <linearGradient id="s2card" x1="0" y1="0" x2="720" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#211C1B"/>
+      <stop offset="100%" stop-color="#493834"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="672" height="512" rx="48" fill="url(#s2card)"/>
+  <path d="M24 380C180 280 340 450 520 310C600 248 660 190 696 184" stroke="#D7A6A1" stroke-width="3" fill="none"/>
+  <path d="M24 416C200 320 356 476 544 344C620 290 664 240 696 232" stroke="#B97978" stroke-width="1.5" fill="none" opacity="0.7"/>
+  <rect x="78" y="84" width="230" height="286" rx="115" fill="#F6F0EA"/>
+  <rect x="348" y="128" width="290" height="156" rx="28" fill="#EBD7D1" fill-opacity="0.16" stroke="#D7A6A1" stroke-opacity="0.5"/>
+  <rect x="348" y="314" width="290" height="156" rx="28" fill="#D7A6A1" fill-opacity="0.22" stroke="#F6F0EA" stroke-opacity="0.32"/>
+  <text x="128" y="218" fill="#211C1B" font-family="Georgia, serif" font-style="italic" font-size="68">06</text>
+  <text x="128" y="262" fill="#493834" font-family="Georgia, serif" font-size="16" letter-spacing="3">BRANDS</text>
+  <text x="128" y="294" fill="#B97978" font-family="Georgia, serif" font-size="14" letter-spacing="2">EXTENSIBLE DB</text>
+  <text x="380" y="196" fill="#F6F0EA" font-family="Georgia, serif" font-style="italic" font-size="30">Transparent Plans</text>
+  <text x="380" y="236" fill="#EBD7D1" font-family="Microsoft YaHei, sans-serif" font-size="18">月付 · 年付 · 不限时流量包</text>
+  <text x="380" y="384" fill="#F6F0EA" font-family="Georgia, serif" font-style="italic" font-size="30">Verified Registry</text>
+  <text x="380" y="424" fill="#D7A6A1" font-family="Microsoft YaHei, sans-serif" font-size="18">标注核验时间 · 拒绝虚构参数</text>
+</svg>

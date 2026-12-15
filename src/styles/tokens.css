@@ -1,0 +1,53 @@
+:root {
+  /* Core Ebony x Tea Rose Editorial Palette */
+  --ebony: #211C1B;
+  --ebony-soft: #2C2523;
+  --tea-rose: #D7A6A1;
+  --tea-rose-deep: #B97978;
+  --ivory: #F6F0EA;
+  --ivory-pure: #FBF8F5;
+  --cocoa: #493834;
+  --taupe: #B8A9A0;
+  --tea-blush: #EBD7D1;
+  --ink: #38302D;
+
+  /* Semantic Aliases */
+  --bg-page: var(--ivory);
+  --bg-surface: var(--ivory-pure);
+  --bg-blush: var(--tea-blush);
+  --bg-ebony: var(--ebony);
+  --text-primary: var(--ink);
+  --text-heading: var(--ebony);
+  --text-muted: #6C5C56;
+  --text-on-ebony: var(--ivory);
+  --text-on-ebony-muted: #D8CCC6;
+  --accent: var(--tea-rose-deep);
+  --accent-soft: var(--tea-rose);
+  --border-hairline: rgba(33, 28, 27, 0.12);
+  --border-ebony: rgba(215, 166, 161, 0.28);
+
+  /* Typography */
+  --font-display: 'ZCOOL XiaoWei', 'LXGW WenKai', 'Songti SC', 'STSong', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-serif-num: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  /* Layout & Spacing */
+  --container-max: 1280px;
+  --container-narrow: 920px;
+  --header-height: 76px;
+  --radius-sm: 10px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-editorial: 0 18px 44px -22px rgba(33, 28, 27, 0.22);
+  --shadow-soft: 0 10px 28px -16px rgba(73, 56, 52, 0.18);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 180ms;
+  --t-med: 380ms;
+  --t-slow: 720ms;
+}

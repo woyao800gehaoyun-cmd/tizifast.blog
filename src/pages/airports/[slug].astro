@@ -1,0 +1,359 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllAirports, type AirportBrand } from '../../utils/airports';
+import { buildBreadcrumbJsonLd } from '../../utils/seo';
+
+export function getStaticPaths() {
+  const airports = getAllAirports();
+  return airports.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const otherBrands = getAllAirports().filter((b) => b.slug !== brand.slug);
+const allArticles = await getCollection('articles');
+const relatedArticles = allArticles
+  .filter((a) => a.id === brand.reviewSlug || a.data.category === 'recommendation' || a.data.category === 'guides')
+  .slice(0, 5);
+
+const canonicalPath = `/airports/${brand.slug}/`;
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: '/' },
+    { name: '机场品牌库', url: '/airports/' },
+    { name: brand.brandName, url: canonicalPath },
+  ]),
+];
+---
+
+<BaseLayout
+  title={`${brand.brandName}机场怎么样？2027套餐价格、优惠码与核验档案｜梯子快选`}
+  description={`${brand.brandName}（${brand.brandCode}）机场品牌完整档案：${brand.priceRange}，推荐方案${brand.recommendedPlan}，含完整套餐表、优缺点、适用人群与最新核验状态。`}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <section class="brand-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span>
+        <a href="/airports/">机场品牌库</a><span>/</span>
+        <span>{brand.brandName}</span>
+      </nav>
+
+      <div class="bh-grid">
+        <div>
+          <div class="bh-tags">
+            <span class="tag tag-ebony">{brand.brandCode}</span>
+            <span class="tag">核验状态：{brand.verificationStatus}</span>
+            <span class="tag tag-outline">最后核验：{brand.lastVerifiedDate}</span>
+          </div>
+          <h1>{brand.brandName}机场品牌档案</h1>
+          <p class="bh-tagline">{brand.tagline}</p>
+          <p class="bh-summary">{brand.summary}</p>
+          <div class="bh-actions">
+            {brand.ctaEnabled && (
+              <a
+                href={brand.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                class="btn btn-primary"
+              >
+                前往{brand.brandName}官方注册入口 ↗
+              </a>
+            )}
+            {brand.reviewSlug && (
+              <a href={`/articles/${brand.reviewSlug}/`} class="btn btn-outline">
+                阅读{brand.brandName}深度评测
+              </a>
+            )}
+            <a href="/compare/" class="btn btn-outline">与其他品牌对比</a>
+          </div>
+        </div>
+
+        <aside class="bh-card">
+          <span class="eyebrow">Key Facts</span>
+          <h2>核心参数速查</h2>
+          <dl>
+            <div><dt>价格区间</dt><dd>{brand.priceRange}</dd></div>
+            <div><dt>推荐方案</dt><dd>{brand.recommendedPlan}</dd></div>
+            <div><dt>计费方式</dt><dd>{brand.billingTypes.join(' / ')}</dd></div>
+            <div><dt>流量周期</dt><dd>{brand.trafficCycle}</dd></div>
+            <div><dt>专属优惠码</dt><dd>{brand.promoCode ? <code>{brand.promoCode}</code> : '以官网为准'}</dd></div>
+            <div><dt>线路类型</dt><dd>{brand.lineTypes.join('、')}</dd></div>
+            <div><dt>协议支持</dt><dd>{brand.protocols.join('、')}</dd></div>
+            <div><dt>IP 属性</dt><dd>{brand.ipType}</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans Table -->
+  <section class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">01</span>
+            <h2 class="section-title">{brand.brandName}套餐明细表</h2>
+          </div>
+          <p class="section-desc">
+            以下价格为 {brand.lastVerifiedDate} 核验的折前参考价。{brand.promoCode ? `下单时可在官网核对专属优惠码 ${brand.promoCode} 折后结算价。` : ''}
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="editorial-table">
+          <thead>
+            <tr>
+              <th>套餐名称</th>
+              <th>折前价格</th>
+              <th>计费周期</th>
+              <th>流量额度</th>
+              <th>重置方式</th>
+              <th>设备并发</th>
+              <th>说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td>{p.price}</td>
+                <td>{p.billingCycle}</td>
+                <td>{p.traffic}</td>
+                <td>{p.trafficCycle}</td>
+                <td>{p.deviceLimit}</td>
+                <td>{p.notes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pros, Limitations & Suitable For -->
+  <section class="section-block section-ivory-alt">
+    <div class="container detail-cols">
+      <div class="detail-box">
+        <span class="eyebrow">Strengths</span>
+        <h2>核心优势</h2>
+        <ul>
+          {brand.pros.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="detail-box">
+        <span class="eyebrow">Limitations</span>
+        <h2>已知局限与待核验说明</h2>
+        <ul>
+          {brand.limitations.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="detail-box">
+        <span class="eyebrow">Audience</span>
+        <h2>适用人群</h2>
+        <ul>
+          {brand.suitableFor.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Client Compatibility & Verification -->
+  <section class="section-block">
+    <div class="container verify-grid">
+      <div class="verify-box">
+        <h2>常见客户端兼容参考</h2>
+        <div class="tag-row">
+          {brand.clients.map((c) => <span class="tag">{c}</span>)}
+        </div>
+        <p class="muted-note">实际订阅格式支持情况以官方后台下发链接为准。可参考本站<a href="/guides/">客户端使用教程</a>。</p>
+      </div>
+      <div class="verify-box">
+        <h2>资料来源与真实性声明</h2>
+        <p><strong>资料来源：</strong>{brand.officialSource}</p>
+        <p><strong>展示序位说明：</strong>{brand.displayNote}</p>
+        <p class="muted-note">档案更新时间：{brand.updatedAt}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Reading & Other Brands -->
+  <section class="section-block section-blush">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:1.25rem;">相关阅读与其他品牌档案</h2>
+      <div class="related-two-col">
+        <div class="rel-box">
+          <h3>延伸文章</h3>
+          <ul>
+            {relatedArticles.map((art) => (
+              <li><a href={`/articles/${art.id}/`}>{art.data.title} →</a></li>
+            ))}
+          </ul>
+        </div>
+        <div class="rel-box">
+          <h3>切换其他品牌档案</h3>
+          <div class="other-brand-pills">
+            {otherBrands.map((b) => (
+              <a href={`/airports/${b.slug}/`} class="btn btn-outline btn-sm">
+                {b.brandName}（{b.priceRange}）
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .brand-hero {
+    padding: 2.8rem 0 3rem;
+    background: linear-gradient(180deg, var(--tea-blush) 0%, var(--ivory) 100%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .bh-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 2.2rem;
+    align-items: start;
+  }
+  .bh-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .brand-hero h1 {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    margin-bottom: 0.65rem;
+  }
+  .bh-tagline {
+    font-size: 1.12rem;
+    font-weight: 500;
+    color: var(--tea-rose-deep);
+    margin: 0 0 0.85rem;
+  }
+  .bh-summary {
+    color: var(--cocoa);
+    margin: 0 0 1.6rem;
+  }
+  .bh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .bh-card {
+    background: var(--ebony);
+    color: var(--ivory);
+    border-radius: var(--radius-lg);
+    padding: 1.6rem;
+    border: 1px solid var(--border-ebony);
+  }
+  .bh-card h2 {
+    color: var(--ivory);
+    font-size: 1.3rem;
+    margin: 0.3rem 0 1rem;
+  }
+  .bh-card dl {
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+  }
+  .bh-card dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px dashed var(--border-ebony);
+  }
+  .bh-card dt {
+    color: var(--taupe);
+  }
+  .bh-card dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+  }
+  .bh-card code {
+    background: var(--tea-rose);
+    color: var(--ebony);
+    padding: 0.1rem 0.45rem;
+    border-radius: 5px;
+    font-family: var(--font-mono);
+  }
+  .detail-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  .detail-box,
+  .verify-box,
+  .rel-box {
+    background: var(--ivory-pure);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+  }
+  .detail-box h2,
+  .verify-box h2 {
+    font-size: 1.25rem;
+    margin: 0.35rem 0 0.85rem;
+  }
+  .detail-box ul,
+  .rel-box ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    color: var(--cocoa);
+  }
+  .verify-grid,
+  .related-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4rem;
+  }
+  .tag-row,
+  .other-brand-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .muted-note {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 0.6rem 0 0;
+  }
+  .muted-note a {
+    color: var(--tea-rose-deep);
+    text-decoration: underline;
+  }
+  .rel-box h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+  }
+  .rel-box a:hover {
+    color: var(--tea-rose-deep);
+  }
+  @media (max-width: 960px) {
+    .bh-grid,
+    .detail-cols,
+    .verify-grid,
+    .related-two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

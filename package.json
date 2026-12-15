@@ -1,0 +1,26 @@
+{
+  "name": "tizifast-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && npx pagefind --site dist --force-language zh",
+    "preview": "astro preview",
+    "check": "astro check",
+    "audit:site": "node scripts/audit/site-audit.mjs",
+    "indexnow": "node scripts/seo/indexnow-submit.mjs",
+    "push": "node scripts/git/safe-push.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.2"
+  }
+}

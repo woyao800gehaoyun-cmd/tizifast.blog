@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllAirports, getAirportsByBilling } from '../../utils/airports';
+import { buildBreadcrumbJsonLd, buildItemListJsonLd } from '../../utils/seo';
+
+const allAirports = getAllAirports();
+const monthlyAirports = getAirportsByBilling('月付');
+const yearlyAirports = getAirportsByBilling('年付');
+const oneTimeAirports = getAirportsByBilling('一次性');
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: '/' },
+    { name: '机场排行榜', url: '/rankings/' },
+  ]),
+  buildItemListJsonLd(
+    '2027机场排行榜与商业收录清单',
+    allAirports.map((b) => ({
+      name: b.brandName,
+      url: `/airports/${b.slug}/`,
+      description: b.tagline,
+    }))
+  ),
+];
+---
+
+<BaseLayout
+  title="2027机场排行榜：月付、年付、不限时与线路分类清单｜梯子快选"
+  description="梯子快选整理2027机场排行榜与商业收录展示清单，按月付机场、年付小包、不限时流量包与中转/BGP/直连线路分类汇总，清晰标注核验日期，拒绝虚构跑分。"
+  canonicalPath="/rankings/"
+  jsonLd={jsonLd}
+>
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>机场排行榜</span>
+      </nav>
+      <span class="eyebrow">2027 Editorial Rankings</span>
+      <h1>2027机场排行榜与分类清单</h1>
+      <p class="banner-desc">
+        本页展示梯子快选商业收录序位，并按「月付机场」「年付机场」「不限时流量包」拆分视图。请务必注意：商业收录展示序位不代表客观测速性能排名，购买前建议结合本地宽带与实际月耗流量验证。
+      </p>
+      <div class="jump-pills">
+        <a href="#overall" class="btn btn-primary btn-sm">综合收录清单</a>
+        <a href="#monthly" class="btn btn-outline btn-sm">月付机场（{monthlyAirports.length}）</a>
+        <a href="#yearly" class="btn btn-outline btn-sm">年付机场（{yearlyAirports.length}）</a>
+        <a href="#onetime" class="btn btn-outline btn-sm">不限时包（{oneTimeAirports.length}）</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="overall">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">01</span>
+            <h2 class="section-title">综合商业收录清单</h2>
+          </div>
+          <p class="section-desc">按既定商业收录展示序位排列，全部数据来自 2026-12-14 核验的一手套餐资料。</p>
+        </div>
+        <a href="/articles/airport-ranking-selection-guide/" class="btn btn-outline btn-sm">阅读排行榜选购方法论</a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="editorial-table">
+          <thead>
+            <tr>
+              <th>序位</th>
+              <th>品牌</th>
+              <th>价格区间</th>
+              <th>推荐方案</th>
+              <th>计费方式</th>
+              <th>优惠码</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allAirports.map((b) => (
+              <tr>
+                <td><strong class="num-serif" style="font-size:1.35rem;color:#B97978;">#{String(b.sortOrder).padStart(2, '0')}</strong></td>
+                <td><a href={`/airports/${b.slug}/`}><strong>{b.brandName}</strong></a></td>
+                <td>{b.priceRange}</td>
+                <td>{b.recommendedPlan}</td>
+                <td>{b.billingTypes.join(' / ')}</td>
+                <td>{b.promoCode ? <code>{b.promoCode}</code> : '待核验'}</td>
+                <td>
+                  <a href={`/airports/${b.slug}/`} style="color:#B97978;font-weight:600;margin-right:0.65rem;">档案</a>
+                  {b.ctaEnabled && (
+                    <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer nofollow" style="font-weight:600;">官网 ↗</a>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block section-ivory-alt" id="monthly">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">02</span>
+            <h2 class="section-title">月付机场清单（低门槛试错首选）</h2>
+          </div>
+          <p class="section-desc">支持按月续费，适合初次实测本地电信/联通/移动宽带兼容性。</p>
+        </div>
+      </div>
+      <div class="rank-cards">
+        {monthlyAirports.map((b) => (
+          <div class="rc">
+            <h3><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h3>
+            <p class="rc-price">{b.priceRange}</p>
+            <p class="rc-desc">{b.tagline}</p>
+            <a href={`/airports/${b.slug}/`} class="rc-link">查看全部月付档位 →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" id="yearly">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">03</span>
+            <h2 class="section-title">年付机场清单（百元内限时年付小包）</h2>
+          </div>
+          <p class="section-desc">当前收录品牌中明确提供百元内限时年付小包的品牌，适合轻度查阅与全年备用。</p>
+        </div>
+      </div>
+      <div class="rank-cards">
+        {yearlyAirports.map((b) => (
+          <div class="rc">
+            <h3><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h3>
+            <p class="rc-price">{b.recommendedPlan}</p>
+            <p class="rc-desc">{b.summary}</p>
+            <a href={`/airports/${b.slug}/`} class="rc-link">查看年付详情与优惠码 →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block section-blush" id="onetime">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">04</span>
+            <h2 class="section-title">不限时流量包品牌</h2>
+          </div>
+          <p class="section-desc">流量不按月清零、用完为止，适合极低频使用或充当第二冗余线路。</p>
+        </div>
+      </div>
+      <div class="rank-cards">
+        {oneTimeAirports.map((b) => (
+          <div class="rc">
+            <h3><a href={`/airports/${b.slug}/`}>{b.brandName}</a></h3>
+            <p class="rc-price">399元 / 600G（用完为止）</p>
+            <p class="rc-desc">{b.summary}</p>
+            <a href={`/airports/${b.slug}/`} class="rc-link">查看不限时套餐细则 →</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    padding: 3rem 0 2.5rem;
+    background: linear-gradient(180deg, var(--tea-blush) 0%, var(--ivory) 100%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .page-banner h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0.45rem 0 0.8rem;
+  }
+  .banner-desc {
+    max-width: 68ch;
+    color: var(--cocoa);
+    margin: 0 0 1.4rem;
+  }
+  .jump-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .rank-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+  .rc {
+    background: var(--ivory-pure);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .rc h3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+  .rc-price {
+    margin: 0;
+    font-weight: 600;
+    color: var(--tea-rose-deep);
+    font-size: 0.94rem;
+  }
+  .rc-desc {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--text-muted);
+  }
+  .rc-link {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ebony);
+  }
+  @media (max-width: 900px) {
+    .rank-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

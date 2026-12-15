@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { getAllAirports } from '../../utils/airports';
+import { buildBreadcrumbJsonLd, buildItemListJsonLd } from '../../utils/seo';
+
+const airports = getAllAirports();
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: '/' },
+    { name: '机场品牌库', url: '/airports/' },
+  ]),
+  buildItemListJsonLd(
+    '梯子快选机场品牌数据库',
+    airports.map((b) => ({
+      name: b.brandName,
+      url: `/airports/${b.slug}/`,
+      description: b.tagline,
+    }))
+  ),
+];
+---
+
+<BaseLayout
+  title="机场品牌大全与可扩展机场数据库｜梯子快选"
+  description="梯子快选机场品牌库汇总全部已收录机场品牌的套餐价格、流量周期、计费方式、优惠码、核验状态与官方注册入口，支持按月付、年付、不限时流量包实时筛选。"
+  canonicalPath="/airports/"
+  jsonLd={jsonLd}
+>
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>机场品牌库</span>
+      </nav>
+      <span class="eyebrow">Extensible Brand Database</span>
+      <h1>机场品牌库（全部收录品牌）</h1>
+      <p class="banner-desc">
+        当前共收录 <strong>{airports.length}</strong> 家机场品牌档案。数据库采用独立数据文件驱动，后续新增品牌时自动生成详情页、对比行与索引。所有资料均标注实际核验时间，未确认参数一律标为「待核验」。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="filter-bar" id="airports-filter">
+        <button type="button" class="filter-pill is-active" data-filter="all">全部品牌（{airports.length}）</button>
+        <button type="button" class="filter-pill" data-filter="月付">支持月付</button>
+        <button type="button" class="filter-pill" data-filter="年付">含年付小包</button>
+        <button type="button" class="filter-pill" data-filter="一次性">含不限时流量包</button>
+      </div>
+
+      <div class="cards-grid" id="airports-grid">
+        {airports.map((b) => (
+          <BrandCard brand={b} variant="editorial" />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block section-ivory-alt" id="changelog">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-head-left">
+            <span class="section-num">LOG</span>
+            <h2 class="section-title">品牌资料核验与更新记录</h2>
+          </div>
+          <p class="section-desc">记录每家品牌的核验日期、资料来源与待补充核验项。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="editorial-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>品牌</th>
+              <th>核验状态</th>
+              <th>最后核验日期</th>
+              <th>官方资料来源</th>
+              <th>当前待核验项</th>
+            </tr>
+          </thead>
+          <tbody>
+            {airports.map((b) => (
+              <tr>
+                <td><code>{b.brandCode}</code></td>
+                <td><a href={`/airports/${b.slug}/`}><strong>{b.brandName}</strong></a></td>
+                <td>{b.verificationStatus}</td>
+                <td>{b.lastVerifiedDate}</td>
+                <td>{b.officialSource}</td>
+                <td>线路构成、协议清单、IP属性、并发设备数</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    padding: 3rem 0 2.5rem;
+    background: linear-gradient(180deg, var(--tea-blush) 0%, var(--ivory) 100%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .page-banner h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0.45rem 0 0.8rem;
+  }
+  .banner-desc {
+    max-width: 68ch;
+    color: var(--cocoa);
+    margin: 0;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.75rem;
+  }
+  .filter-pill {
+    padding: 0.5rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(33, 28, 27, 0.2);
+    background: var(--ivory-pure);
+    color: var(--cocoa);
+    font-size: 0.86rem;
+  }
+  .filter-pill.is-active,
+  .filter-pill:hover {
+    background: var(--ebony);
+    color: var(--ivory);
+    border-color: var(--ebony);
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  @media (max-width: 1040px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 680px) {
+    .cards-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const bar = document.getElementById('airports-filter');
+    const cards = Array.from(document.querySelectorAll('#airports-grid .brand-card'));
+    bar?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-filter');
+      bar.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      cards.forEach((c) => {
+        const billing = c.getAttribute('data-billing') || '';
+        c.hidden = key !== 'all' && !billing.includes(key);
+      });
+    });
+  })();
+</script>

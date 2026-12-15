@@ -1,0 +1,18 @@
+---
+import TopicHub from '../../components/TopicHub.astro';
+---
+
+<TopicHub
+  categoryId="lines"
+  seoTitle="中转机场、BGP机场、直连与IPLC/IEPL线路知识专题｜梯子快选"
+  description="系统解析中转线路、BGP多线、直连节点以及IPLC/IEPL国际专线的网络路由原理、晚高峰抗拥堵特点与适用预算。"
+  canonicalPath="/lines/"
+  eyebrow="Routing & Lines"
+  h1="机场线路知识专题"
+  intro="厘清公网直连、国内入口中转、BGP 多线融合与 IPLC/IEPL 私有专线之间的底层差异，读懂不同价位套餐背后的线路成本结构。"
+  highlights={[
+    { id: 'transit', eyebrow: 'Line 01', title: '中转机场与中转线路', desc: '国内入口转发至海外落地，平滑晚高峰波动。', href: '/articles/transit-airport-guide/' },
+    { id: 'bgp', eyebrow: 'Line 02', title: 'BGP 机场与多线入口', desc: '三网动态路由选择，兼顾电信/联通/移动接入。', href: '/articles/bgp-airport-guide/' },
+    { id: 'direct', eyebrow: 'Line 03', title: '直连机场与专线区别', desc: '低门槛直连与 IPLC/IEPL 专线的成本及稳定性边界。', href: '/articles/direct-airport-guide/' },
+  ]}
+/>

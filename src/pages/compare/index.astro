@@ -1,0 +1,143 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllAirports } from '../../utils/airports';
+import { buildBreadcrumbJsonLd } from '../../utils/seo';
+
+const airports = getAllAirports();
+const flatPlans = airports.flatMap((b) =>
+  b.plans.map((p) => ({
+    brandName: b.brandName,
+    brandSlug: b.slug,
+    promoCode: b.promoCode || '—',
+    registrationUrl: b.registrationUrl,
+    ctaEnabled: b.ctaEnabled,
+    ...p,
+  }))
+);
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: '/' },
+    { name: '机场对比与套餐比较', url: '/compare/' },
+  ]),
+];
+---
+
+<BaseLayout
+  title="2027机场对比与套餐价格横向比较表｜梯子快选"
+  description="横向比较梯子快选收录的 6 家机场品牌全部套餐价格、月流量额度、单 GB 折前成本、计费周期与专属优惠码，支持按计费方式实时筛选。"
+  canonicalPath="/compare/"
+  jsonLd={jsonLd}
+>
+  <section class="page-banner">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="面包屑">
+        <a href="/">首页</a><span>/</span><span>机场对比与套餐比较</span>
+      </nav>
+      <span class="eyebrow">Transparent Plan Matrix</span>
+      <h1>机场品牌与套餐价格横向对比</h1>
+      <p class="banner-desc">
+        将全部已核验品牌的 {flatPlans.length} 个套餐置于同一张表中对照。点击下方筛选按钮可按「月付」「年付」「一次性流量包」快速聚焦。
+      </p>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="filter-bar" id="plan-filter-bar">
+        <button type="button" class="filter-pill is-active" data-cycle="all">全部套餐（{flatPlans.length}）</button>
+        <button type="button" class="filter-pill" data-cycle="月付">仅看月付档</button>
+        <button type="button" class="filter-pill" data-cycle="年付">仅看年付小包</button>
+        <button type="button" class="filter-pill" data-cycle="一次性流量包">仅看不限时包</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="editorial-table" id="plans-compare-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>折前价格</th>
+              <th>计费周期</th>
+              <th>流量额度</th>
+              <th>重置方式</th>
+              <th>专属优惠码</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {flatPlans.map((row) => (
+              <tr data-cycle={row.billingCycle}>
+                <td><a href={`/airports/${row.brandSlug}/`}><strong>{row.brandName}</strong></a></td>
+                <td>{row.name}</td>
+                <td>{row.price}</td>
+                <td><span class="tag">{row.billingCycle}</span></td>
+                <td>{row.traffic}</td>
+                <td>{row.trafficCycle}</td>
+                <td><code>{row.promoCode}</code></td>
+                <td>
+                  {row.ctaEnabled ? (
+                    <a href={row.registrationUrl} target="_blank" rel="noopener noreferrer nofollow" style="color:#B97978;font-weight:600;">官网 ↗</a>
+                  ) : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    padding: 3rem 0 2.5rem;
+    background: linear-gradient(180deg, var(--tea-blush) 0%, var(--ivory) 100%);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .page-banner h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin: 0.45rem 0 0.8rem;
+  }
+  .banner-desc {
+    max-width: 68ch;
+    color: var(--cocoa);
+    margin: 0;
+  }
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.5rem;
+  }
+  .filter-pill {
+    padding: 0.5rem 1.05rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(33, 28, 27, 0.2);
+    background: var(--ivory-pure);
+    color: var(--cocoa);
+    font-size: 0.86rem;
+  }
+  .filter-pill.is-active,
+  .filter-pill:hover {
+    background: var(--ebony);
+    color: var(--ivory);
+    border-color: var(--ebony);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const bar = document.getElementById('plan-filter-bar');
+    const rows = Array.from(document.querySelectorAll('#plans-compare-table tbody tr'));
+    bar?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cycle]');
+      if (!btn) return;
+      const cycle = btn.getAttribute('data-cycle');
+      bar.querySelectorAll('button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      rows.forEach((r) => {
+        r.hidden = cycle !== 'all' && r.getAttribute('data-cycle') !== cycle;
+      });
+    });
+  })();
+</script>

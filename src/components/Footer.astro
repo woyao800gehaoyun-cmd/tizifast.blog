@@ -1,0 +1,179 @@
+---
+import { SITE } from '../data/site';
+import { getAllAirports } from '../utils/airports';
+
+const airports = getAllAirports();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <span class="footer-brand-name">{SITE.brandName}</span>
+          <span class="footer-issue num-serif">Issue 2027</span>
+        </div>
+        <p class="footer-slogan">{SITE.slogan}</p>
+        <p class="footer-desc">
+          梯子快选（tizifast.blog）致力于用编辑杂志的清晰结构整理机场品牌档案、套餐价格、中转与 BGP 线路原理、原生与住宅 IP 辨析、代理协议百科以及五大系统客户端教程。
+        </p>
+        <p class="footer-notice">
+          真实性声明：本站所有品牌展示序位仅代表商业收录展示顺序，不等同于客观测速或性能排名；历史核验资料均标注实际核验时间，未核实参数一律标明「待核验」。
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>核心专题</h3>
+        <ul>
+          <li><a href="/articles/2027-airport-recommendation-guide/">2027机场推荐完整指南</a></li>
+          <li><a href="/articles/2027-tizi-recommendation-guide/">2027梯子推荐完整指南</a></li>
+          <li><a href="/rankings/">机场排行榜与分类清单</a></li>
+          <li><a href="/compare/">品牌套餐横向对比</a></li>
+          <li><a href="/lines/">中转 / BGP / 直连 / IPLC</a></li>
+          <li><a href="/ip-types/">原生IP / 家宽IP / 住宅IP</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>收录品牌档案</h3>
+        <ul>
+          {airports.map((brand) => (
+            <li>
+              <a href={`/airports/${brand.slug}/`}>
+                {brand.brandName}（{brand.brandCode}）
+              </a>
+            </li>
+          ))}
+          <li><a href="/airports/">查看全部机场品牌库 →</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>客户端与排错</h3>
+        <ul>
+          <li><a href="/clients/">五大系统客户端中心</a></li>
+          <li><a href="/protocols/">SS / V2Ray / Trojan / sing-box</a></li>
+          <li><a href="/guides/">Clash / V2RayN / 小火箭教程</a></li>
+          <li><a href="/troubleshooting/">连接失败与订阅失效排查</a></li>
+          <li><a href="/rss.xml">RSS 订阅源</a></li>
+          <li><a href="/sitemap-index.xml">XML Sitemap</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026–2027 {SITE.brandName}（tizifast.blog）. 全站内容仅供网络技术研究与线路资料参考。</p>
+      <p>最后全站更新：{SITE.lastUpdated}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ebony);
+    color: var(--text-on-ebony-muted);
+    padding: 4.2rem 0 2.2rem;
+    border-top: 3px solid var(--tea-rose);
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.55fr repeat(3, 1fr);
+    gap: 2.4rem;
+    padding-bottom: 2.8rem;
+    border-bottom: 1px solid var(--border-ebony);
+  }
+
+  .footer-logo-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .footer-brand-name {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    color: var(--ivory);
+  }
+
+  .footer-issue {
+    font-size: 1.1rem;
+    color: var(--tea-rose);
+  }
+
+  .footer-slogan {
+    margin: 0 0 0.85rem;
+    color: var(--tea-rose);
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+
+  .footer-desc {
+    margin: 0 0 0.9rem;
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .footer-notice {
+    margin: 0;
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: rgba(215, 166, 161, 0.1);
+    border: 1px solid rgba(215, 166, 161, 0.24);
+    font-size: 0.8rem;
+    color: var(--tea-blush);
+    line-height: 1.65;
+  }
+
+  .footer-col h3 {
+    color: var(--ivory);
+    font-size: 0.98rem;
+    margin-bottom: 1rem;
+    font-family: var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.52rem;
+  }
+
+  .footer-col a {
+    font-size: 0.88rem;
+    color: var(--text-on-ebony-muted);
+  }
+
+  .footer-col a:hover {
+    color: var(--tea-rose);
+  }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.8rem;
+    font-size: 0.82rem;
+    color: var(--taupe);
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 960px) {
+    .footer-top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .footer-top {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

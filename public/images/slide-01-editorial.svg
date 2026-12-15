@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760" fill="none">
+  <defs>
+    <linearGradient id="s1bg" x1="0" y1="0" x2="640" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBD7D1"/>
+      <stop offset="55%" stop-color="#D7A6A1"/>
+      <stop offset="100%" stop-color="#B97978"/>
+    </linearGradient>
+    <linearGradient id="s1silk" x1="80" y1="120" x2="560" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F0EA" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#F6F0EA" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <path d="M40 320C40 130 165 36 330 36C495 36 604 150 604 340C604 548 504 724 316 724C144 724 40 530 40 320Z" fill="url(#s1bg)"/>
+  <path d="M84 540C170 360 280 280 568 230" stroke="#211C1B" stroke-width="2.5" stroke-opacity="0.55" fill="none"/>
+  <path d="M62 590C196 420 330 340 590 310" stroke="#F6F0EA" stroke-width="4" stroke-opacity="0.85" fill="none"/>
+  <ellipse cx="326" cy="368" rx="176" ry="236" transform="rotate(-11 326 368)" fill="#211C1B"/>
+  <ellipse cx="326" cy="368" rx="154" ry="214" transform="rotate(-11 326 368)" stroke="#D7A6A1" stroke-width="1.5" stroke-dasharray="6 8"/>
+  <path d="M210 470C258 344 334 278 446 250" stroke="url(#s1silk)" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="442" cy="252" r="24" fill="#D7A6A1"/>
+  <circle cx="442" cy="252" r="10" fill="#F6F0EA"/>
+  <text x="206" y="346" fill="#F6F0EA" font-family="Georgia, serif" font-style="italic" font-size="76" opacity="0.94">No.01</text>
+  <text x="214" y="400" fill="#D7A6A1" font-family="Georgia, serif" font-size="18" letter-spacing="4">EDITORIAL GUIDE</text>
+  <text x="214" y="534" fill="#EBD7D1" font-family="Georgia, serif" font-size="16" letter-spacing="3">TIZIFAST · 2027</text>
+</svg>
